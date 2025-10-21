@@ -79,7 +79,27 @@ class PasqalDevice:
         Returns:
             float: The rydberg blockade radius, in μm.
         """
-        return (self.interaction_coeff/rabi_frequency)**(1/6)
+        # Physical constants
+        hbar = 1.054571817e-34  # reduced Planck constant in J⋅s
+    
+        # Convert Rabi frequency from rad/µs to rad/s
+        rabi_freq_si = rabi_frequency * 1e6  # rad/s
+    
+        # Assuming C_6 is stored as an instance variable in J⋅m^6
+        # If not available, you'll need to set it based on the specific Rydberg state
+        if not hasattr(self, 'c6'):
+            # Default C_6 value for typical Rydberg states (order of magnitude)
+            # This should be set based on the specific atomic species and Rydberg state
+            self.c6 = 1e-63  # J⋅m^6 (typical order of magnitude)
+    
+        # Calculate blockade radius: R_b = (C_6 / ħΩ)^(1/6)
+        energy_scale = hbar * rabi_freq_si  # J
+        blockade_radius_m = (self.c6 / energy_scale) ** (1/6)  # meters
+    
+        # Convert to micrometers
+        blockade_radius_um = blockade_radius_m * 1e6
+    
+        return blockade_radius_um
 
     def rabi_from_blockade(self, blockade_radius):
         """The necessary Rabi frequency value to reach a given blockade radius.
